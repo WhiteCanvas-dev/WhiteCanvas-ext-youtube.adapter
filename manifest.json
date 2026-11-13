@@ -3,7 +3,7 @@
   "name": "YouTube Adapter",
   "description": "YouTube URL の動画情報を web-bookmark に提供するアダプター。",
   "author": "WhiteCanvas Dev",
-  "version": "2.4.4",
+  "version": "2.4.5",
   "minAppVersion": "0.1.0",
   "type": "extension",
   "permissions": ["media:read", "media:write", "metadata:write", "http:get", "search:write"],
@@ -21,7 +21,7 @@
     "title": { "label": "タイトル", "labelKey": "youtubeAdapter.metadata.title" },
     "author": { "label": "投稿者", "labelKey": "youtubeAdapter.metadata.author" },
     "published": { "label": "投稿日", "labelKey": "youtubeAdapter.metadata.published" },
-    "views": { "label": "再生数", "labelKey": "youtubeAdapter.metadata.views" },
+    "views": { "label": "再生数", "labelKey": "youtubeAdapter.metadata.views", "format": { "setting": "views_format" }, "value": "{value} 回", "valueKey": "youtubeAdapter.metadata.viewsValue" },
     "description": { "label": "概要", "labelKey": "youtubeAdapter.metadata.description" }
   },
   "icon": "<svg viewBox=\"0 0 24 24\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"24\" height=\"24\" rx=\"4\" fill=\"#FF0000\"/><path d=\"M9.5 7.5v9l7-4.5z\" fill=\"#fff\"/></svg>",
@@ -37,6 +37,17 @@
         { "value": 480,  "label": "中（480px）", "labelKey": "youtubeAdapter.settings.thumb_size.options.medium" },
         { "value": 720,  "label": "大（720px）", "labelKey": "youtubeAdapter.settings.thumb_size.options.large" },
         { "value": 1280, "label": "最大（1280px）", "labelKey": "youtubeAdapter.settings.thumb_size.options.max" }
+      ]
+    },
+    "views_format": {
+      "type": "select",
+      "label": "再生数の表示",
+      "labelKey": "youtubeAdapter.settings.views_format.label",
+      "display": "select",
+      "default": "compactNumber",
+      "options": [
+        { "value": "compactNumber", "label": "短く（4.5億 回）", "labelKey": "youtubeAdapter.settings.views_format.options.compact" },
+        { "value": "number", "label": "すべての桁（450,123,456 回）", "labelKey": "youtubeAdapter.settings.views_format.options.full" }
       ]
     }
   }

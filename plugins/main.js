@@ -3,10 +3,16 @@ var YT_ICON = '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-
   + '<path d="M9.5 7.5v9l7-4.5z" fill="#fff"/>'
   + '</svg>';
 
-// 再生数は表示言語によらない形（3 桁区切りの数字）で保存する。「万回」のように言語に寄った形で保存すると、
-// 英語の画面でもそのまま出てしまうため（T188）
-function fmtViewCount(n) {
-  return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+// 前の版で保存した再生数（2.4.4 は「450,123,456」、2.4.3 までは「4.5億回」「1.2万回」「999回」）を数字に戻す。
+// 「億」「万」の形は丸めてあったので、戻した数字も丸めたまま。読めない値は null（そのまま残す）
+function parseOldViewCount(s) {
+  var m = /^\s*([\d,]+(?:\.\d+)?)\s*(億|万)?\s*回?\s*$/.exec(String(s));
+  if (!m) return null;
+  var n = parseFloat(m[1].replace(/,/g, ''));
+  if (isNaN(n)) return null;
+  if (m[2] === '億') n *= 100000000;
+  else if (m[2] === '万') n *= 10000;
+  return String(Math.round(n));
 }
 
 function extractYoutubeId(url) {
@@ -37,6 +43,7 @@ app.hooks.register('app-started', function () {
   app.webBookmark.registerSite({ pattern: 'youtube.com', name: SITE_NAME, svgIcon: YT_ICON });
   app.webBookmark.registerSite({ pattern: 'youtu.be',    name: SITE_NAME, svgIcon: YT_ICON });
   migrateMetadataKeys();
+  migrateViewCounts();
 });
 
 // 2.4.3 までは、メタデータのキーを日本語（サイト名・投稿者 など）で書いていた。キーはデータなので英語にそろえ、
@@ -63,6 +70,29 @@ function migrateMetadataKeys() {
   } catch (e) {
     // 失敗したら次の起動でやり直す（印を付けない）
     console.error('[youtube.adapter] metadata key migration failed: ' + e);
+  }
+}
+
+// 2.4.5 から、再生数は数字（450123456）で保存し、形（4.5億 回 / 450M views・すべての桁）は右パネルが出すときに
+// 設定と表示言語で決める（manifest の metadataLabels の format。T190）。前の版で保存した値を 1 回だけ数字に移す
+function migrateViewCounts() {
+  if (app.storage.get('migrated_view_digits') === '1') return;
+  try {
+    var PAGE = 500;
+    for (var offset = 0; ; offset += PAGE) {
+      var items = app.media.search({ mediaType: 'web_bookmark', limit: PAGE, offset: offset });
+      for (var i = 0; i < items.length; i++) {
+        var old = app.metadata.get(items[i].media_id, 'views');
+        if (old === null || old === undefined || /^\d+$/.test(String(old))) continue;
+        var n = parseOldViewCount(old);
+        if (n !== null) app.metadata.set(items[i].media_id, 'views', n);
+      }
+      if (items.length < PAGE) break;
+    }
+    app.storage.set('migrated_view_digits', '1');
+  } catch (e) {
+    // 失敗したら次の起動でやり直す（印を付けない）
+    console.error('[youtube.adapter] view count migration failed: ' + e);
   }
 }
 
@@ -120,7 +150,7 @@ app.hooks.register('web-bookmark:registered', function (payload) {
       // 再生数（ytInitialData の viewCount）
       var vm = body.match(/"viewCount":"(\d+)"/);
       if (vm && vm[1]) {
-        app.metadata.set(payload.mediaId, 'views', fmtViewCount(parseInt(vm[1], 10)));
+        app.metadata.set(payload.mediaId, 'views', vm[1]);
       }
 
       // 投稿日（meta itemprop="datePublished"）

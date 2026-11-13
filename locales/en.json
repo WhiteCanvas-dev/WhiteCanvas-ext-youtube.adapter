@@ -11,5 +11,9 @@
   "youtubeAdapter.metadata.author": "Channel",
   "youtubeAdapter.metadata.published": "Published",
   "youtubeAdapter.metadata.views": "Views",
-  "youtubeAdapter.metadata.description": "Description"
+  "youtubeAdapter.metadata.description": "Description",
+  "youtubeAdapter.settings.views_format.label": "View count",
+  "youtubeAdapter.settings.views_format.options.compact": "Short (450M views)",
+  "youtubeAdapter.settings.views_format.options.full": "All digits (450,123,456 views)",
+  "youtubeAdapter.metadata.viewsValue": "{value} views"
 }

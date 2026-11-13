@@ -11,5 +11,9 @@
   "youtubeAdapter.metadata.author": "投稿者",
   "youtubeAdapter.metadata.published": "投稿日",
   "youtubeAdapter.metadata.views": "再生数",
-  "youtubeAdapter.metadata.description": "概要"
+  "youtubeAdapter.metadata.description": "概要",
+  "youtubeAdapter.settings.views_format.label": "再生数の表示",
+  "youtubeAdapter.settings.views_format.options.compact": "短く（4.5億 回）",
+  "youtubeAdapter.settings.views_format.options.full": "すべての桁（450,123,456 回）",
+  "youtubeAdapter.metadata.viewsValue": "{value} 回"
 }
