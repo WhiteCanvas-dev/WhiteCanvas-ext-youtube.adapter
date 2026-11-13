@@ -3,7 +3,7 @@
   "name": "YouTube Adapter",
   "description": "YouTube URL の動画情報を web-bookmark に提供するアダプター。",
   "author": "WhiteCanvas Dev",
-  "version": "2.4.2",
+  "version": "2.4.3",
   "minAppVersion": "0.1.0",
   "type": "extension",
   "permissions": ["media:write", "metadata:write", "http:get", "search:write"],

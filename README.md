@@ -1,0 +1,37 @@
+**English** | [日本語](README.ja.md)
+
+# YouTube Adapter
+
+Adds video details to YouTube links you register as web bookmarks. It works with the core "Web ブックマーク登録" (Web bookmark) extension, which fetches the page title and thumbnail.
+
+## What it does
+
+- Shows the YouTube icon on the bookmark
+- Fetches the channel, title, description, view count, and upload date, and shows them in the right panel
+- Shows the video length on the thumbnail
+- Adds the channel, title, and description to full-text search
+- Adds `author:` (channel) and `site:` (site name) to search, for example `site:YouTube`
+- When a large thumbnail is needed, uses YouTube's own high-resolution image
+
+## How to use
+
+Register a YouTube URL with the Web bookmark button in the icon panel. The details are fetched at that time.
+
+## Settings
+
+Change these under Settings → Extension → YouTube Adapter.
+
+| Setting | What it controls | Default |
+|---|---|---|
+| Thumbnail size | The size of the thumbnail saved when you register: 240 / 480 / 720 / 1280 px | 480 px |
+
+## Good to know
+
+- Details are fetched for `youtube.com/watch?v=…` and `youtu.be/…` links.
+- The setting name and the item names in the right panel (such as 投稿者 and 再生数) stay in Japanese even when the app is in English.
+- `author:` and `site:` appear under `ext:` in the search suggestions.
+- It needs the "Web ブックマーク登録" extension. In the Extension panel, it is listed under that extension.
+
+## Source
+
+Start with `manifest.json` and `plugins/main.js`.
