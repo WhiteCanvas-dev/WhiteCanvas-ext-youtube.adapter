@@ -23,12 +23,12 @@ Change these under Settings → Extension → YouTube Adapter.
 
 | Setting | What it controls | Default |
 |---|---|---|
-| Thumbnail size | The size of the thumbnail saved when you register: 240 / 480 / 720 / 1280 px | 480 px |
+| Thumbnail size | The size of the thumbnail saved when you register: 240 / 480 / 720 / 1280 px | Medium (480px) |
 
 ## Good to know
 
 - Details are fetched for `youtube.com/watch?v=…` and `youtu.be/…` links.
-- The setting name and the item names in the right panel (such as 投稿者 and 再生数) stay in Japanese even when the app is in English.
+- Bookmarks registered with version 2.4.3 or earlier keep their saved details. The first time this version starts, it moves them to the new names, so they still show in the right panel and `author:` / `site:` still find them. View counts saved by those versions keep their old format (for example 1.2万回).
 - `author:` and `site:` appear under `ext:` in the search suggestions.
 - It needs the "Web ブックマーク登録" extension. In the Extension panel, it is listed under that extension.
 

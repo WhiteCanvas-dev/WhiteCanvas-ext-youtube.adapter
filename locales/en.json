@@ -1,0 +1,15 @@
+{
+  "youtubeAdapter.searchFilters.author.label": "Channel",
+  "youtubeAdapter.searchFilters.site.label": "Site",
+  "youtubeAdapter.settings.thumb_size.label": "Thumbnail size",
+  "youtubeAdapter.settings.thumb_size.options.small": "Small (240px)",
+  "youtubeAdapter.settings.thumb_size.options.medium": "Medium (480px)",
+  "youtubeAdapter.settings.thumb_size.options.large": "Large (720px)",
+  "youtubeAdapter.settings.thumb_size.options.max": "Maximum (1280px)",
+  "youtubeAdapter.metadata.site": "Site",
+  "youtubeAdapter.metadata.title": "Title",
+  "youtubeAdapter.metadata.author": "Channel",
+  "youtubeAdapter.metadata.published": "Published",
+  "youtubeAdapter.metadata.views": "Views",
+  "youtubeAdapter.metadata.description": "Description"
+}

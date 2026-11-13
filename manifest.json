@@ -3,30 +3,40 @@
   "name": "YouTube Adapter",
   "description": "YouTube URL の動画情報を web-bookmark に提供するアダプター。",
   "author": "WhiteCanvas Dev",
-  "version": "2.4.3",
+  "version": "2.4.4",
   "minAppVersion": "0.1.0",
   "type": "extension",
-  "permissions": ["media:write", "metadata:write", "http:get", "search:write"],
+  "permissions": ["media:read", "media:write", "metadata:write", "http:get", "search:write"],
   "hooks": ["app-started", "web-bookmark:registered", "web-bookmark:thumbnail-fallback"],
   "entry": { "js": "plugins/main.js" },
   "dependsOn": ["web-bookmark"],
   "group": "web-bookmark",
+  "locales": { "ja": "locales/ja.json", "en": "locales/en.json" },
   "searchFilters": [
-    { "token": "author", "key": "投稿者", "label": "投稿者" },
-    { "token": "site",   "key": "サイト名", "label": "サイト", "valueSource": "siteBadges" }
+    { "token": "author", "key": "author", "label": "投稿者", "labelKey": "youtubeAdapter.searchFilters.author.label" },
+    { "token": "site",   "key": "site", "label": "サイト", "labelKey": "youtubeAdapter.searchFilters.site.label", "valueSource": "siteBadges" }
   ],
+  "metadataLabels": {
+    "site": { "label": "サイト", "labelKey": "youtubeAdapter.metadata.site" },
+    "title": { "label": "タイトル", "labelKey": "youtubeAdapter.metadata.title" },
+    "author": { "label": "投稿者", "labelKey": "youtubeAdapter.metadata.author" },
+    "published": { "label": "投稿日", "labelKey": "youtubeAdapter.metadata.published" },
+    "views": { "label": "再生数", "labelKey": "youtubeAdapter.metadata.views" },
+    "description": { "label": "概要", "labelKey": "youtubeAdapter.metadata.description" }
+  },
   "icon": "<svg viewBox=\"0 0 24 24\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"24\" height=\"24\" rx=\"4\" fill=\"#FF0000\"/><path d=\"M9.5 7.5v9l7-4.5z\" fill=\"#fff\"/></svg>",
   "settings": {
     "thumb_size": {
       "type": "select",
       "label": "サムネイルサイズ",
+      "labelKey": "youtubeAdapter.settings.thumb_size.label",
       "display": "select",
       "default": 480,
       "options": [
-        { "value": 240,  "label": "小（240px）" },
-        { "value": 480,  "label": "中（480px）" },
-        { "value": 720,  "label": "大（720px）" },
-        { "value": 1280, "label": "最大（1280px）" }
+        { "value": 240,  "label": "小（240px）", "labelKey": "youtubeAdapter.settings.thumb_size.options.small" },
+        { "value": 480,  "label": "中（480px）", "labelKey": "youtubeAdapter.settings.thumb_size.options.medium" },
+        { "value": 720,  "label": "大（720px）", "labelKey": "youtubeAdapter.settings.thumb_size.options.large" },
+        { "value": 1280, "label": "最大（1280px）", "labelKey": "youtubeAdapter.settings.thumb_size.options.max" }
       ]
     }
   }

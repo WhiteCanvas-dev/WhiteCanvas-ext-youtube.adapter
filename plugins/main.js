@@ -3,10 +3,10 @@ var YT_ICON = '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-
   + '<path d="M9.5 7.5v9l7-4.5z" fill="#fff"/>'
   + '</svg>';
 
+// 再生数は表示言語によらない形（3 桁区切りの数字）で保存する。「万回」のように言語に寄った形で保存すると、
+// 英語の画面でもそのまま出てしまうため（T188）
 function fmtViewCount(n) {
-  if (n >= 100000000) return (n / 100000000).toFixed(1).replace(/\.0$/, '') + '億回';
-  if (n >= 10000)     return (n / 10000).toFixed(1).replace(/\.0$/, '') + '万回';
-  return n.toLocaleString() + '回';
+  return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 }
 
 function extractYoutubeId(url) {
@@ -30,10 +30,41 @@ app.hooks.register('web-bookmark:thumbnail-fallback', function (payload) {
   };
 });
 
+// バッジの名前。site: の値もこれと同じ文字列にする（検索の候補はバッジの名前から作るため）
+var SITE_NAME = 'YouTube';
+
 app.hooks.register('app-started', function () {
-  app.webBookmark.registerSite({ pattern: 'youtube.com', name: 'YouTube', svgIcon: YT_ICON });
-  app.webBookmark.registerSite({ pattern: 'youtu.be',    name: 'YouTube', svgIcon: YT_ICON });
+  app.webBookmark.registerSite({ pattern: 'youtube.com', name: SITE_NAME, svgIcon: YT_ICON });
+  app.webBookmark.registerSite({ pattern: 'youtu.be',    name: SITE_NAME, svgIcon: YT_ICON });
+  migrateMetadataKeys();
 });
+
+// 2.4.3 までは、メタデータのキーを日本語（サイト名・投稿者 など）で書いていた。キーはデータなので英語にそろえ、
+// 右パネルの表示名は manifest の metadataLabels で表示言語に合わせる。書いてある値を 1 回だけ移す（T188）
+var OLD_KEYS = { 'サイト名': 'site', '投稿者': 'author', 'タイトル': 'title', '概要': 'description', '再生数': 'views', '投稿日': 'published' };
+
+function migrateMetadataKeys() {
+  if (app.storage.get('migrated_english_keys') === '1') return;
+  try {
+    var PAGE = 500;
+    for (var offset = 0; ; offset += PAGE) {
+      var items = app.media.search({ mediaType: 'web_bookmark', limit: PAGE, offset: offset });
+      for (var i = 0; i < items.length; i++) {
+        for (var oldKey in OLD_KEYS) {
+          var old = app.metadata.get(items[i].media_id, oldKey);
+          if (old === null || old === undefined) continue;
+          app.metadata.set(items[i].media_id, OLD_KEYS[oldKey], old);
+          app.metadata.remove(items[i].media_id, oldKey);
+        }
+      }
+      if (items.length < PAGE) break;
+    }
+    app.storage.set('migrated_english_keys', '1');
+  } catch (e) {
+    // 失敗したら次の起動でやり直す（印を付けない）
+    console.error('[youtube.adapter] metadata key migration failed: ' + e);
+  }
+}
 
 app.hooks.register('web-bookmark:registered', function (payload) {
   var url = payload.sourceUrl || '';
@@ -42,16 +73,17 @@ app.hooks.register('web-bookmark:registered', function (payload) {
 
   var thumbSize = app.settings.get('thumb_size') || 480;
 
-  // oEmbed でサイト名・投稿者・タイトルを取得
+  // oEmbed で投稿者・タイトルを取得
   try {
     var oembed = app.http.get(
       'https://www.youtube.com/oembed?url=' + encodeURIComponent(url) + '&format=json'
     );
     if (oembed.ok) {
       var data = JSON.parse(oembed.body);
-      if (data.provider_name) app.metadata.set(payload.mediaId, 'サイト名', data.provider_name);
-      if (data.author_name)   app.metadata.set(payload.mediaId, '投稿者', data.author_name);
-      if (data.title)         app.metadata.set(payload.mediaId, 'タイトル', data.title);
+      // site: の値はバッジの名前と同じ文字列にする（oEmbed の provider_name ではなく）
+      app.metadata.set(payload.mediaId, 'site', SITE_NAME);
+      if (data.author_name)   app.metadata.set(payload.mediaId, 'author', data.author_name);
+      if (data.title)         app.metadata.set(payload.mediaId, 'title', data.title);
     }
   } catch (e) {
     console.error('[youtube.adapter] oEmbed error: ' + e);
@@ -73,13 +105,13 @@ app.hooks.register('web-bookmark:registered', function (payload) {
           .replace(/\\u([\da-fA-F]{4})/g, function(_, h) {
             return String.fromCharCode(parseInt(h, 16));
           });
-        app.metadata.set(payload.mediaId, '概要', desc);
+        app.metadata.set(payload.mediaId, 'description', desc);
       } else {
         // フォールバック: og:description
         var om = body.match(/property=["']og:description["'][^>]+content=["']([^"']*)/);
         if (!om) om = body.match(/content=["']([^"']*)["'][^>]+property=["']og:description/);
         if (om && om[1]) {
-          app.metadata.set(payload.mediaId, '概要', om[1]
+          app.metadata.set(payload.mediaId, 'description', om[1]
             .replace(/&#39;/g, "'").replace(/&quot;/g, '"')
             .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>'));
         }
@@ -88,7 +120,7 @@ app.hooks.register('web-bookmark:registered', function (payload) {
       // 再生数（ytInitialData の viewCount）
       var vm = body.match(/"viewCount":"(\d+)"/);
       if (vm && vm[1]) {
-        app.metadata.set(payload.mediaId, '再生数', fmtViewCount(parseInt(vm[1], 10)));
+        app.metadata.set(payload.mediaId, 'views', fmtViewCount(parseInt(vm[1], 10)));
       }
 
       // 投稿日（meta itemprop="datePublished"）
@@ -100,7 +132,7 @@ app.hooks.register('web-bookmark:registered', function (payload) {
         var dateStr = dp
           ? dp[1] + '/' + dp[2] + '/' + dp[3] + (dp[4] && dp[5] ? ' ' + dp[4] + ':' + dp[5] : '')
           : pm[1];
-        app.metadata.set(payload.mediaId, '投稿日', dateStr);
+        app.metadata.set(payload.mediaId, 'published', dateStr);
       }
 
       // 動画時間（ytInitialData の lengthSeconds → ext_video_detail に保存してサムネに表示）
@@ -121,9 +153,9 @@ app.hooks.register('web-bookmark:registered', function (payload) {
   // 全文検索インデックスに登録（投稿者・タイトル・概要を対象）
   try {
     var searchParts = [];
-    var author = app.metadata.get(payload.mediaId, '投稿者');
-    var title  = app.metadata.get(payload.mediaId, 'タイトル');
-    var desc   = app.metadata.get(payload.mediaId, '概要');
+    var author = app.metadata.get(payload.mediaId, 'author');
+    var title  = app.metadata.get(payload.mediaId, 'title');
+    var desc   = app.metadata.get(payload.mediaId, 'description');
     if (author) searchParts.push(author);
     if (title)  searchParts.push(title);
     if (desc)   searchParts.push(desc);

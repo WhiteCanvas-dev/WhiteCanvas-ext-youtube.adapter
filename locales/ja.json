@@ -1,0 +1,15 @@
+{
+  "youtubeAdapter.searchFilters.author.label": "投稿者",
+  "youtubeAdapter.searchFilters.site.label": "サイト",
+  "youtubeAdapter.settings.thumb_size.label": "サムネイルサイズ",
+  "youtubeAdapter.settings.thumb_size.options.small": "小（240px）",
+  "youtubeAdapter.settings.thumb_size.options.medium": "中（480px）",
+  "youtubeAdapter.settings.thumb_size.options.large": "大（720px）",
+  "youtubeAdapter.settings.thumb_size.options.max": "最大（1280px）",
+  "youtubeAdapter.metadata.site": "サイト",
+  "youtubeAdapter.metadata.title": "タイトル",
+  "youtubeAdapter.metadata.author": "投稿者",
+  "youtubeAdapter.metadata.published": "投稿日",
+  "youtubeAdapter.metadata.views": "再生数",
+  "youtubeAdapter.metadata.description": "概要"
+}
