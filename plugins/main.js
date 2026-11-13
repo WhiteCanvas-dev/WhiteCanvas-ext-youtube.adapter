@@ -96,10 +96,9 @@ function migrateViewCounts() {
   }
 }
 
-app.hooks.register('web-bookmark:registered', function (payload) {
-  var url = payload.sourceUrl || '';
-  if (!/(?:youtube\.com\/watch\?v=|youtu\.be\/)([a-zA-Z0-9_-]{11})/.test(url)) return;
-  app.metadata.set(payload.mediaId, '_web_content_type', 'video');
+// 動画の情報を取って書く。登録のとき・右クリックの「メタデータを再取得」・右パネルのボタンから同じ処理を呼ぶ（T191）
+function fetchDetails(mediaId, url) {
+  app.metadata.set(mediaId, '_web_content_type', 'video');
 
   var thumbSize = app.settings.get('thumb_size') || 480;
 
@@ -111,9 +110,9 @@ app.hooks.register('web-bookmark:registered', function (payload) {
     if (oembed.ok) {
       var data = JSON.parse(oembed.body);
       // site: の値はバッジの名前と同じ文字列にする（oEmbed の provider_name ではなく）
-      app.metadata.set(payload.mediaId, 'site', SITE_NAME);
-      if (data.author_name)   app.metadata.set(payload.mediaId, 'author', data.author_name);
-      if (data.title)         app.metadata.set(payload.mediaId, 'title', data.title);
+      app.metadata.set(mediaId, 'site', SITE_NAME);
+      if (data.author_name)   app.metadata.set(mediaId, 'author', data.author_name);
+      if (data.title)         app.metadata.set(mediaId, 'title', data.title);
     }
   } catch (e) {
     console.error('[youtube.adapter] oEmbed error: ' + e);
@@ -135,13 +134,13 @@ app.hooks.register('web-bookmark:registered', function (payload) {
           .replace(/\\u([\da-fA-F]{4})/g, function(_, h) {
             return String.fromCharCode(parseInt(h, 16));
           });
-        app.metadata.set(payload.mediaId, 'description', desc);
+        app.metadata.set(mediaId, 'description', desc);
       } else {
         // フォールバック: og:description
         var om = body.match(/property=["']og:description["'][^>]+content=["']([^"']*)/);
         if (!om) om = body.match(/content=["']([^"']*)["'][^>]+property=["']og:description/);
         if (om && om[1]) {
-          app.metadata.set(payload.mediaId, 'description', om[1]
+          app.metadata.set(mediaId, 'description', om[1]
             .replace(/&#39;/g, "'").replace(/&quot;/g, '"')
             .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>'));
         }
@@ -150,7 +149,7 @@ app.hooks.register('web-bookmark:registered', function (payload) {
       // 再生数（ytInitialData の viewCount）
       var vm = body.match(/"viewCount":"(\d+)"/);
       if (vm && vm[1]) {
-        app.metadata.set(payload.mediaId, 'views', vm[1]);
+        app.metadata.set(mediaId, 'views', vm[1]);
       }
 
       // 投稿日（meta itemprop="datePublished"）
@@ -162,18 +161,18 @@ app.hooks.register('web-bookmark:registered', function (payload) {
         var dateStr = dp
           ? dp[1] + '/' + dp[2] + '/' + dp[3] + (dp[4] && dp[5] ? ' ' + dp[4] + ':' + dp[5] : '')
           : pm[1];
-        app.metadata.set(payload.mediaId, 'published', dateStr);
+        app.metadata.set(mediaId, 'published', dateStr);
       }
 
       // 動画時間（ytInitialData の lengthSeconds → ext_video_detail に保存してサムネに表示）
       var lm = body.match(/"lengthSeconds":"(\d+)"/);
       if (lm && lm[1]) {
-        app.media.setDuration(payload.mediaId, parseInt(lm[1], 10));
+        app.media.setDuration(mediaId, parseInt(lm[1], 10));
       }
 
       // サムネイル再取得（設定サイズを適用）
       try {
-        app.webBookmark.refetchMeta(payload.mediaId, { thumbSize: thumbSize });
+        app.webBookmark.refetchMeta(mediaId, { thumbSize: thumbSize });
       } catch (_) {}
     }
   } catch (e) {
@@ -183,16 +182,54 @@ app.hooks.register('web-bookmark:registered', function (payload) {
   // 全文検索インデックスに登録（投稿者・タイトル・概要を対象）
   try {
     var searchParts = [];
-    var author = app.metadata.get(payload.mediaId, 'author');
-    var title  = app.metadata.get(payload.mediaId, 'title');
-    var desc   = app.metadata.get(payload.mediaId, 'description');
+    var author = app.metadata.get(mediaId, 'author');
+    var title  = app.metadata.get(mediaId, 'title');
+    var desc   = app.metadata.get(mediaId, 'description');
     if (author) searchParts.push(author);
     if (title)  searchParts.push(title);
     if (desc)   searchParts.push(desc);
     if (searchParts.length > 0) {
-      app.extSearchText.add(payload.mediaId, searchParts.join(' '));
+      app.extSearchText.add(mediaId, searchParts.join(' '));
     }
   } catch (e) {
     console.error('[youtube.adapter] extSearchText error: ' + e);
   }
+  writeRefreshButton(mediaId);
+}
+
+function isYoutubeUrl(url) {
+  return /(?:youtube\.com\/watch\?v=|youtu\.be\/)([a-zA-Z0-9_-]{11})/.test(url || '');
+}
+
+// 右パネルの自分の欄に「情報を取り直す」のボタンを置く。保存する HTML なので文言は日英の両方を入れ、
+// panel.css が表示言語（<html lang>）に合わせて片方を隠す。押すと preview-action が来る（T191）
+var REFRESH_BUTTON = '<button type="button" class="yt-refresh" data-action="refresh">'
+  + '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+  + '<polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>'
+  + '<span class="yt-refresh__ja">情報を取り直す</span><span class="yt-refresh__en">Refresh info</span></button>';
+
+function writeRefreshButton(mediaId) {
+  app.metadata.set(mediaId, 'refresh', REFRESH_BUTTON, { isHtml: true });
+}
+
+app.hooks.register('web-bookmark:registered', function (payload) {
+  if (!isYoutubeUrl(payload.sourceUrl)) return;
+  fetchDetails(payload.mediaId, payload.sourceUrl);
+});
+
+// 右クリック「メタデータを再取得」（web-bookmark が Web ブックマークに出す）。Web ブックマークの media-indexed は
+// これでしか来ない（スキャンは Web ブックマークを対象にしない）ので、再スキャンのたびに通信が飛ぶことはない
+app.hooks.register('media-indexed', function (payload) {
+  if (payload.mediaType !== 'web_bookmark') return;
+  var item = app.media.get(payload.mediaId);
+  if (!item || !isYoutubeUrl(item.source_url)) return;
+  fetchDetails(payload.mediaId, item.source_url);
+});
+
+// 右パネルのボタン
+app.hooks.register('preview-action', function (payload) {
+  if (payload.extensionId !== 'youtube.adapter' || payload.action !== 'refresh' || !payload.mediaId) return;
+  var item = app.media.get(payload.mediaId);
+  if (!item || !isYoutubeUrl(item.source_url)) return;
+  fetchDetails(payload.mediaId, item.source_url);
 });

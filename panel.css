@@ -1,0 +1,47 @@
+/* 右パネルの「情報を取り直す」のボタン（T191）。欄の見出しの行の右端にアイコンだけを出し、
+   文言はカーソルを乗せたときのツールチップにする。文言は値として保存した HTML なので日英の両方を入れてあり、
+   表示言語（コアが <html lang> に入れる）に合わせて片方を隠す。日本語以外は英語を出す */
+:scope { position: relative; }
+.yt-refresh {
+  position: absolute;
+  top: 3px;
+  right: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  color: var(--skin-text-secondary);
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+/* ビューアーの詳細パネルは見出しが欄の上端にあり、上の余白が無い */
+:scope.vw-sp__section .yt-refresh { top: -4px; right: 0; }
+.yt-refresh:hover {
+  color: var(--skin-text-primary);
+  background: color-mix(in srgb, var(--skin-text-primary) 10%, transparent);
+}
+.yt-refresh:active { opacity: 0.7; }
+/* ツールチップ（アイコンの左に出す） */
+.yt-refresh span {
+  position: absolute;
+  right: calc(100% + 6px);
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 3px 7px;
+  font-size: 11px;
+  white-space: nowrap;
+  color: var(--skin-text-primary);
+  background: var(--skin-bg-elevated);
+  border: 1px solid var(--skin-border);
+  border-radius: 4px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+.yt-refresh:hover span { opacity: 1; }
+.yt-refresh__ja:not(:lang(ja)) { display: none; }
+.yt-refresh__en:lang(ja) { display: none; }

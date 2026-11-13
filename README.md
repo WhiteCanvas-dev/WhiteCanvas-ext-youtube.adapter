@@ -12,6 +12,7 @@ Adds video details to YouTube links you register as web bookmarks. It works with
 - Adds the channel, title, and description to full-text search
 - Adds `author:` (channel) and `site:` (site name) to search, for example `site:YouTube`
 - When a large thumbnail is needed, uses YouTube's own high-resolution image
+- Adds a "Refresh info" button to its section of the right panel. It fetches the details again (such as the view count) and the thumbnail. "Refresh Metadata" in the right-click menu does the same
 
 ## How to use
 
