@@ -15,5 +15,6 @@
   "youtubeAdapter.settings.views_format.label": "再生数の表示",
   "youtubeAdapter.settings.views_format.options.compact": "短く（4.5億 回）",
   "youtubeAdapter.settings.views_format.options.full": "すべての桁（450,123,456 回）",
-  "youtubeAdapter.metadata.viewsValue": "{value} 回"
+  "youtubeAdapter.metadata.viewsValue": "{value} 回",
+  "youtubeAdapter.manifest.description": "YouTube URL の動画情報を web-bookmark に提供するアダプター。"
 }
