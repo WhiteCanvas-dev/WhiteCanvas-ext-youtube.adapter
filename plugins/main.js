@@ -15,9 +15,30 @@ function parseOldViewCount(s) {
   return String(Math.round(n));
 }
 
+// URL から動画の ID（11 文字）を見つける。次の形を見分ける（2.4.8。以前は watch?v= の直後と youtu.be だけで、
+// v が先頭でない URL・shorts・live は YouTube として扱わなかった）:
+//   (www. / m. / music.)youtube.com/watch?…v=ID…（v はどこにあってもよい。list= などが付いていてもよい）
+//   youtube.com/shorts/ID・/live/ID・/embed/ID・/v/ID・youtube-nocookie.com/embed/ID・youtu.be/ID
+//   https:// の無い形（youtube.com/watch?v=…）も
+var YT_HOST = '(?:^|[/.])(?:youtube\\.com|youtube-nocookie\\.com)';
+var YT_PATTERNS = [
+  new RegExp(YT_HOST + '/watch/?\\?(?:[^#]*&)?v=([a-zA-Z0-9_-]{11})(?![a-zA-Z0-9_-])'),
+  new RegExp(YT_HOST + '/(?:shorts|live|embed|v)/([a-zA-Z0-9_-]{11})(?![a-zA-Z0-9_-])'),
+  /(?:^|[/.])youtu\.be\/([a-zA-Z0-9_-]{11})(?![a-zA-Z0-9_-])/,
+];
 function extractYoutubeId(url) {
-  var m = /(?:youtube\.com\/watch\?v=|youtu\.be\/)([a-zA-Z0-9_-]{11})/.exec(url || '');
-  return m ? m[1] : null;
+  var s = String(url || '').replace(/^[a-z][a-z0-9+.-]*:\/\//i, '');
+  for (var i = 0; i < YT_PATTERNS.length; i++) {
+    var m = YT_PATTERNS[i].exec(s);
+    if (m) return m[1];
+  }
+  return null;
+}
+
+// 情報を取りに行く URL（2.4.8）。登録された URL（list= などの付いたもの・https:// の無いもの）をそのまま使わず、
+// いつもこの形で oEmbed とページを取る（https:// の無い URL ではページを取れず、概要・再生数・長さ・サムネイルが入らなかった）
+function canonicalUrl(id) {
+  return 'https://www.youtube.com/watch?v=' + id;
 }
 
 // L サイズサムネ（1280px）の CDN フォールバック候補を提供する。
@@ -97,7 +118,10 @@ function migrateViewCounts() {
 }
 
 // 動画の情報を取って書く。登録のとき・右クリックの「メタデータを再取得」・右パネルのボタンから同じ処理を呼ぶ（T191）
-function fetchDetails(mediaId, url) {
+function fetchDetails(mediaId, sourceUrl) {
+  var id = extractYoutubeId(sourceUrl);
+  if (!id) return;
+  var url = canonicalUrl(id);
   app.metadata.set(mediaId, '_web_content_type', 'video');
 
   var thumbSize = app.settings.get('thumb_size') || 480;
@@ -198,7 +222,7 @@ function fetchDetails(mediaId, url) {
 }
 
 function isYoutubeUrl(url) {
-  return /(?:youtube\.com\/watch\?v=|youtu\.be\/)([a-zA-Z0-9_-]{11})/.test(url || '');
+  return extractYoutubeId(url) !== null;
 }
 
 // 右パネルの自分の欄に「情報を取り直す」のボタンを置く。保存する HTML なので文言は日英の両方を入れ、
