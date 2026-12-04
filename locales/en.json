@@ -16,5 +16,5 @@
   "youtubeAdapter.settings.views_format.options.compact": "Short (450M views)",
   "youtubeAdapter.settings.views_format.options.full": "All digits (450,123,456 views)",
   "youtubeAdapter.metadata.viewsValue": "{value} views",
-  "youtubeAdapter.manifest.description": "An adapter that provides video information for YouTube URLs to web-bookmark."
+  "youtubeAdapter.manifest.description": "YouTube details for your web bookmarks: channel, description, view count, length, and more."
 }

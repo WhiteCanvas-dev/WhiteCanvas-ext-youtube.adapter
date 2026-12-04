@@ -1,10 +1,10 @@
 {
   "id": "youtube.adapter",
   "name": "YouTube Adapter",
-  "description": "YouTube URL の動画情報を web-bookmark に提供するアダプター。",
+  "description": "YouTube の Web ブックマークに、投稿者・概要・再生数・長さなどの情報を付けます。",
   "descriptionKey": "youtubeAdapter.manifest.description",
   "author": "WhiteCanvas Dev",
-  "version": "2.4.9",
+  "version": "2.4.10",
   "minAppVersion": "0.1.0",
   "type": "extension",
   "permissions": ["media:read", "media:write", "metadata:write", "http:get", "search:write"],
