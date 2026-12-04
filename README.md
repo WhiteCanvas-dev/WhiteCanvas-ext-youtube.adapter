@@ -2,7 +2,7 @@
 
 # YouTube Adapter
 
-Adds video details to YouTube links you register as web bookmarks. It works with the core "Web ブックマーク登録" (Web bookmark) extension, which fetches the page title and thumbnail.
+Adds video details to YouTube links you register as web bookmarks. It works with the core "Web Bookmarks" extension, which fetches the page title and thumbnail.
 
 ## What it does
 
@@ -29,11 +29,12 @@ Change these under Settings → Extension → YouTube Adapter.
 
 ## Good to know
 
-- Details are fetched for `youtube.com/watch?v=…` and `youtu.be/…` links.
+- Details are fetched for `youtube.com/watch?v=…` (also with `list=` and other parameters, and on `m.` / `music.`), `youtu.be/…`, `/shorts/…`, `/live/…`, and `/embed/…` links.
+- A URL copied without `https://` (such as `youtube.com/watch?v=…`) works too. WhiteCanvas adds `https://` when you register it.
 - Bookmarks registered with version 2.4.3 or earlier keep their saved details. The first time this version starts, it moves them to the new names, so they still show in the right panel and `author:` / `site:` still find them.
 - View counts saved by version 2.4.4 or earlier are turned back into numbers the first time this version starts. Counts saved as 1.2万回 or 4.5億回 were rounded, so they stay rounded (12,000 / 450,000,000).
 - `author:` and `site:` appear under `ext:` in the search suggestions.
-- It needs the "Web ブックマーク登録" extension. In the Extension panel, it is listed under that extension.
+- It needs the "Web Bookmarks" extension. In the Extension panel, it is listed under that extension.
 
 ## Source
 
