@@ -24,7 +24,6 @@ Change these under Settings → Extension → YouTube Adapter.
 
 | Setting | What it controls | Default |
 |---|---|---|
-| Thumbnail size | The size of the thumbnail saved when you register: 240 / 480 / 720 / 1280 px | Medium (480px) |
 | View count | How the view count is shown: short (450M views) or all digits (450,123,456 views). It follows the display language, and switching it changes bookmarks you already registered | Short |
 
 ## Good to know
@@ -33,6 +32,7 @@ Change these under Settings → Extension → YouTube Adapter.
 - A URL copied without `https://` (such as `youtube.com/watch?v=…`) works too. WhiteCanvas adds `https://` when you register it.
 - Bookmarks registered with version 2.4.3 or earlier keep their saved details. The first time this version starts, it moves them to the new names, so they still show in the right panel and `author:` / `site:` still find them.
 - View counts saved by version 2.4.4 or earlier are turned back into numbers the first time this version starts. Counts saved as 1.2万回 or 4.5億回 were rounded, so they stay rounded (12,000 / 450,000,000).
+- The thumbnail size follows "Normal thumbnail size" under Settings → Thumbnails & previews, like other web bookmarks. The extension-only "Thumbnail size" setting from version 2.4.10 and earlier was removed.
 - `author:` and `site:` appear under `ext:` in the search suggestions.
 - It needs the "Web Bookmarks" extension. In the Extension panel, it is listed under that extension.
 

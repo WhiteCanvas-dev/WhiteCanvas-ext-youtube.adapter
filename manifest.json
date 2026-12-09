@@ -4,7 +4,7 @@
   "description": "YouTube の Web ブックマークに、投稿者・概要・再生数・長さなどの情報を付けます。",
   "descriptionKey": "youtubeAdapter.manifest.description",
   "author": "WhiteCanvas Dev",
-  "version": "2.4.10",
+  "version": "2.4.11",
   "minAppVersion": "0.1.0",
   "type": "extension",
   "permissions": ["media:read", "media:write", "metadata:write", "http:get", "search:write"],
@@ -28,19 +28,6 @@
   },
   "icon": "<svg viewBox=\"0 0 24 24\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"24\" height=\"24\" rx=\"4\" fill=\"#FF0000\"/><path d=\"M9.5 7.5v9l7-4.5z\" fill=\"#fff\"/></svg>",
   "settings": {
-    "thumb_size": {
-      "type": "select",
-      "label": "サムネイルサイズ",
-      "labelKey": "youtubeAdapter.settings.thumb_size.label",
-      "display": "select",
-      "default": 480,
-      "options": [
-        { "value": 240,  "label": "小（240px）", "labelKey": "youtubeAdapter.settings.thumb_size.options.small" },
-        { "value": 480,  "label": "中（480px）", "labelKey": "youtubeAdapter.settings.thumb_size.options.medium" },
-        { "value": 720,  "label": "大（720px）", "labelKey": "youtubeAdapter.settings.thumb_size.options.large" },
-        { "value": 1280, "label": "最大（1280px）", "labelKey": "youtubeAdapter.settings.thumb_size.options.max" }
-      ]
-    },
     "views_format": {
       "type": "select",
       "label": "再生数の表示",

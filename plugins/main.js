@@ -124,8 +124,6 @@ function fetchDetails(mediaId, sourceUrl) {
   var url = canonicalUrl(id);
   app.metadata.set(mediaId, '_web_content_type', 'video');
 
-  var thumbSize = app.settings.get('thumb_size') || 480;
-
   // oEmbed で投稿者・タイトルを取得
   try {
     var oembed = app.http.get(
@@ -194,9 +192,9 @@ function fetchDetails(mediaId, sourceUrl) {
         app.media.setDuration(mediaId, parseInt(lm[1], 10));
       }
 
-      // サムネイル再取得（設定サイズを適用）
+      // サムネイル再取得。大きさは本体の「通常サムネイルサイズ」（ほかの Web ブックマークと同じ。T359）
       try {
-        app.webBookmark.refetchMeta(mediaId, { thumbSize: thumbSize });
+        app.webBookmark.refetchMeta(mediaId, {});
       } catch (_) {}
     }
   } catch (e) {
